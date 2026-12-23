@@ -74,12 +74,9 @@
         0 0 30px rgba(255, 0, 85, 0.4);
     }
 
-    /* สไตล์หัวใจ */
-    .heart-item {
-      color: #ff2e63;
-      text-shadow:
-        0 0 10px #ff2e63,
-        0 0 22px #ff0040;
+    /* สไตล์หัวใจ เค้ก และของขวัญ */
+    .icon-item {
+      filter: drop-shadow(0 0 10px rgba(255, 77, 136, 0.85));
     }
 
     /* อนิเมชันลอยจากล่างขึ้นบน */
@@ -100,6 +97,31 @@
       }
     }
 
+    /* ปุ่มเปิด/ปิดเพลง */
+    #music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      background: rgba(255, 77, 136, 0.25);
+      border: 1.5px solid rgba(255, 192, 203, 0.8);
+      color: #fff;
+      font-family: 'Mali', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 15px rgba(255, 77, 136, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    #music-btn:hover {
+      background: rgba(255, 77, 136, 0.45);
+      transform: scale(1.05);
+    }
+
     /* ข้อความแนะนำมุมล่าง */
     .hint {
       position: fixed;
@@ -107,7 +129,7 @@
       width: 100%;
       text-align: center;
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.55);
       pointer-events: none;
       letter-spacing: 0.5px;
     }
@@ -115,13 +137,14 @@
 </head>
 <body>
 
+  <button id="music-btn">🎵 เปิดเพลง HBD</button>
   <div id="scene"></div>
-  <div class="hint">✨ ลากหน้าจอเพื่อหมุนมุมมอง 3D ✨</div>
+  <div class="hint">✨ ลากหน้าจอเพื่อหมุนมุมมอง 3D • กดปุ่มมุมขวาบนเพื่อเปิดเพลง ✨</div>
 
   <script>
     const scene = document.getElementById('scene');
 
-    // ข้อความที่จะให้ลอยขึ้น (ดึงจากคำอวยพรของคุณ)
+    // ข้อความที่จะให้ลอยขึ้น
     const messages = [
       "สุขสันต์วันเกิด 🎂",
       "ขอให้สุขภาพแข็งแรง 💪",
@@ -133,18 +156,19 @@
       "เงินไหลมาเทมา รวยๆ เฮงๆ 💖"
     ];
 
-    // ชื่อไฟล์รูปภาพทั้ง 2 รูป
+    // ชื่อไฟล์รูปภาพทั้ง 4 รูป
     const images = [
       "photo1.jpg",
-      "photo2.jpg"
+      "photo2.jpg",
+      "photo3.jpg",
+      "photo4.jpg"
     ];
 
-    const hearts = ["❤️", "💖", "💗", "💓", "💕"];
+    // ไอคอนหัวใจ เค้ก และของขวัญ
+    const icons = ["❤️", "💖", "💗", "💕", "🎂", "🎁", "🎉", "🧁", "🎈"];
 
-    // ฟังก์ชันสุ่มค่า
     const random = (min, max) => Math.random() * (max - min) + min;
 
-    // ฟังก์ชันสร้างไอเทมลอย
     function createItem(type) {
       const el = document.createElement('div');
       el.classList.add('floating-item');
@@ -176,21 +200,21 @@
         img.style.width = `${size}px`;
         img.style.height = `${size * 1.25}px`;
         el.appendChild(img);
-      } else if (type === 'heart') {
-        el.classList.add('heart-item');
-        el.innerText = hearts[Math.floor(Math.random() * hearts.length)];
-        el.style.fontSize = `${random(18, 38)}px`;
+      } else if (type === 'icon') {
+        el.classList.add('icon-item');
+        el.innerText = icons[Math.floor(Math.random() * icons.length)];
+        el.style.fontSize = `${random(22, 42)}px`;
       }
 
       scene.appendChild(el);
     }
 
-    // สร้างจำนวนไอเทมทั้งหมดในฉาก
-    for (let i = 0; i < 28; i++) createItem('text');
-    for (let i = 0; i < 10; i++) createItem('image');
-    for (let i = 0; i < 22; i++) createItem('heart');
+    // สร้างไอเทมทั้งหมดในฉาก
+    for (let i = 0; i < 26; i++) createItem('text');
+    for (let i = 0; i < 14; i++) createItem('image');
+    for (let i = 0; i < 26; i++) createItem('icon');
 
-    // ระบบลากหมุนมุมมอง 3D (รองรับทั้งเมาส์และนิ้วสัมผัส)
+    // ระบบลากหมุนมุมมอง 3D
     let isDragging = false;
     let startX = 0, startY = 0;
     let rotX = 0, rotY = 0;
@@ -207,7 +231,6 @@
       const dy = y - startY;
       rotY += dx * 0.25;
       rotX -= dy * 0.25;
-      // จำกัดมุมก้มเงย
       rotX = Math.max(-45, Math.min(45, rotX));
       scene.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
       startX = x;
@@ -218,15 +241,82 @@
       isDragging = false;
     }
 
-    // Mouse Events
-    window.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousedown', (e) => {
+      if (e.target.id === 'music-btn') return;
+      startDrag(e.clientX, e.clientY);
+    });
     window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
     window.addEventListener('mouseup', endDrag);
 
-    // Touch Events (มือถือ)
-    window.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX, e.touches[0].clientY));
+    window.addEventListener('touchstart', (e) => {
+      if (e.target.id === 'music-btn') return;
+      startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    });
     window.addEventListener('touchmove', (e) => moveDrag(e.touches[0].clientX, e.touches[0].clientY));
     window.addEventListener('touchend', endDrag);
+
+    // ระบบเล่นเพลง Happy Birthday (เสียงกล่องดนตรี)
+    let audioCtx = null;
+    let isPlaying = false;
+    let loopTimer = null;
+    const musicBtn = document.getElementById('music-btn');
+
+    const notes = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+      G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25
+    };
+
+    // ทำนองเพลง Happy Birthday [โน้ต, ความยาวจังหวะ]
+    const melody = [
+      ['C4', 0.35], ['C4', 0.2], ['D4', 0.55], ['C4', 0.55], ['F4', 0.55], ['E4', 1.1],
+      ['C4', 0.35], ['C4', 0.2], ['D4', 0.55], ['C4', 0.55], ['G4', 0.55], ['F4', 1.1],
+      ['C4', 0.35], ['C4', 0.2], ['C5', 0.55], ['A4', 0.55], ['F4', 0.55], ['E4', 0.55], ['D4', 1.0],
+      ['Bb4', 0.35], ['Bb4', 0.2], ['A4', 0.55], ['F4', 0.55], ['G4', 0.55], ['F4', 1.3]
+    ];
+
+    function playMelody() {
+      if (!isPlaying) return;
+      let time = audioCtx.currentTime + 0.05;
+      let totalDuration = 0;
+
+      melody.forEach(([note, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(notes[note], time);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.exponentialRampToValueAtTime(0.22, time + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.95);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(time);
+        osc.stop(time + dur);
+
+        time += dur;
+        totalDuration += dur;
+      });
+
+      loopTimer = setTimeout(playMelody, (totalDuration + 0.8) * 1000);
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (isPlaying) {
+        isPlaying = false;
+        clearTimeout(loopTimer);
+        musicBtn.innerText = '🎵 เปิดเพลง HBD';
+      } else {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        musicBtn.innerText = '🔇 ปิดเพลง HBD';
+        playMelody();
+      }
+    });
   </script>
 </body>
 </html>
